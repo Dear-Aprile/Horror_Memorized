@@ -56,7 +56,13 @@
 ---
 
 ## 4. 구현된 스크립트 목록
-- *(Milestone 1 시작 후 파일 경로와 핵심 역할 기록)*
+- `Assets/_Project/Input/PlayerControls.inputactions` (C# 자동 생성 포함: Move, Look, Flashlight, Interact)
+- `Assets/_Project/Scripts/Player/PlayerInputHandler.cs`: New Input System 입력 래퍼 및 이벤트 발행, 입력 잠금 메서드 제공
+- `Assets/_Project/Scripts/Player/FirstPersonController.cs`: CharacterController 이동, 상하/좌우 분리 시점, 손전등 토글
+- `Assets/_Project/Scripts/Interaction/IInteractable.cs`: 상호작용 공통 인터페이스
+- `Assets/_Project/Scripts/Interaction/Door.cs`: 경첩 기준 Slerp 여닫이 문 및 잠금/해제(`Unlock`) 지원
+- `Assets/_Project/Scripts/Interaction/PlayerInteractor.cs`: 카메라 중앙 Raycast 감지 및 `OnPromptChanged` 이벤트 발행
+- `Assets/_Project/Scripts/UI/InteractionUI.cs`: 크로스헤어 반응 및 상호작용 안내 문구 HUD (1920×1080 기준)
 
 ---
 
@@ -71,6 +77,8 @@
 ---
 
 ## 6. 현재 작업 & 다음 목표
-- **완료:** 전체 컨셉·스토리·시스템 기획, `README.md` 작성
-- **진행 중 (Milestone 0):** `.gitignore` 적용, Unity 6 (URP 3D) 프로젝트 생성, 폴더 구조 세팅
-- **다음 목표 (Milestone 1):** 그레이박스 씬 생성 → 1인칭 이동·시점·손전등 구현
+- **완료:** Milestone 0(세팅), Milestone 1(그레이박스 방, 1인칭 이동·시점·손전등, `IInteractable` 문 상호작용, HUD)
+- **진행 예정 (Milestone 2):**
+  1. `[M2-1]` 플레이어 상태 머신(FSM: `Explore` / `Inspect` / `Deduce`) + 3D 단서 확대 관찰(Inspect) 시스템
+  2. `[M2-2]` `ScriptableObject` 기반 단서(`ClueData`)·기억(`MemoryData`) 데이터 구조
+  3. `[M2-3]` 기억 대조 수첩 UI (모순 연결 → 거짓 기억 덮어쓰기 → 문 잠금 해제 연동)
