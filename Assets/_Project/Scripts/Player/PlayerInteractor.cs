@@ -2,23 +2,25 @@ using System;
 using UnityEngine;
 
 [RequireComponent(typeof(PlayerInputHandler))]
+[RequireComponent(typeof(PlayerStateManager))]
 public class PlayerInteractor : MonoBehaviour
 {
     [Header("상호작용 설정")]
     [SerializeField] private Transform _cameraTransform;
     [SerializeField] private float _interactDistance = 2.5f;
-    [SerializeField] private LayerMask _interactLayer = ~(1 << 2); // Ignore Raycast 제외 전체 감지
+    [SerializeField] private LayerMask _interactLayer = ~(1 << 2);
 
-    // 다음 단계에서 화면 UI("[E] 문 열기")가 구독할 이벤트
     public event Action<string> OnPromptChanged;
 
     private PlayerInputHandler _input;
+    private PlayerStateManager _stateManager; // [추가]
     private IInteractable _currentTarget;
     private string _lastPrompt = string.Empty;
 
     private void Awake()
     {
         _input = GetComponent<PlayerInputHandler>();
+        _stateManager = GetComponent<PlayerStateManager>(); // [추가]
     }
 
     private void OnEnable()
@@ -33,6 +35,13 @@ public class PlayerInteractor : MonoBehaviour
 
     private void Update()
     {
+        // [추가] 탐색(Explore) 상태가 아니면 감지 중단 및 안내 문구 숨김
+        if (_stateManager.CurrentState != PlayerState.Explore)
+        {
+            ClearTarget();
+            return;
+        }
+
         CheckForInteractable();
     }
 
@@ -43,26 +52,30 @@ public class PlayerInteractor : MonoBehaviour
 
         if (Physics.Raycast(ray, out RaycastHit hit, _interactDistance, _interactLayer))
         {
-            // 콜라이더는 자식(DoorMesh)에, 스크립트는 부모(DoorPivot)에 있어도 찾도록 InParent 사용
             detected = hit.collider.GetComponentInParent<IInteractable>();
         }
 
         _currentTarget = detected;
+        UpdatePrompt(_currentTarget != null ? _currentTarget.InteractionPrompt : string.Empty);
+    }
 
-        // 안내 문구가 실제로 바뀔 때만 이벤트 발행 및 로그 출력
-        string newPrompt = _currentTarget != null ? _currentTarget.InteractionPrompt : string.Empty;
-        if (newPrompt != _lastPrompt)
-        {
-            _lastPrompt = newPrompt;
-            OnPromptChanged?.Invoke(newPrompt);
+    private void ClearTarget()
+    {
+        _currentTarget = null;
+        UpdatePrompt(string.Empty);
+    }
 
-            if (!string.IsNullOrEmpty(newPrompt))
-                Debug.Log($"상호작용 가능: {newPrompt}");
-        }
+    private void UpdatePrompt(string newPrompt)
+    {
+        if (newPrompt == _lastPrompt) return;
+
+        _lastPrompt = newPrompt;
+        OnPromptChanged?.Invoke(newPrompt);
     }
 
     private void TryInteract()
     {
+        if (_stateManager.CurrentState != PlayerState.Explore) return;
         if (_currentTarget == null) return;
         _currentTarget.Interact();
     }
