@@ -3,14 +3,17 @@ using UnityEngine;
 
 public class InspectableItem : MonoBehaviour, IInteractable
 {
-    [Header("단서 기본 정보")]
-    [SerializeField] private string _itemName = "수상한 사진";
+    [Header("연결할 단서 데이터 (일반 소품이면 비워둠)")]
+    [SerializeField] private ClueData _clueData;
 
-    // 어떤 물건이든 조사(E)를 누르면 ObjectInspector에게 신호를 보냄 (옵저버 패턴)
+    [Header("단서 데이터가 없을 때 사용할 이름")]
+    [SerializeField] private string _fallbackName = "수상한 물건";
+
     public static event Action<InspectableItem> OnInspectRequested;
 
-    public string ItemName => _itemName;
-    public string InteractionPrompt => $"[E] {_itemName} 조사하기";
+    public ClueData ClueData => _clueData;
+    public string ItemName => _clueData != null ? _clueData.ClueName : _fallbackName;
+    public string InteractionPrompt => $"[E] {ItemName} 조사하기";
 
     public void Interact()
     {

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 291250bc7f2fccd408435c52f58d3db4, type: 3}
+  m_Name: Clue_OldPhoto
+  m_EditorClassIdentifier: 
+  _clueName: "\uBE5B\uBC14\uB79C \uC99D\uBA85\uC0AC\uC9C4"
+  _icon: {fileID: 0}
+  _description: "\uCE74\uC6B4\uD130 \uAD6C\uC11D\uC5D0 \uB193\uC5EC \uC788\uB358
+    \uC624\uB798\uB41C \uC0AC\uC9C4. \uC0AC\uAC74 \uC2DC\uAC01\uACFC\uB294 \uC9C1\uC811\uC801\uC778
+    \uAD00\uB828\uC774 \uC5C6\uC5B4 \uBCF4\uC778\uB2E4."
+  _monologueText: "\uBA3C\uC9C0\uAC00 \uC218\uBD81\uD558\uB2E4. \uC624\uB798\uC804
+    \uC190\uB2D8\uC774 \uCC3E\uC544\uAC00\uC9C0 \uC54A\uC740 \uC0AC\uC9C4\uC778\uAC00."
