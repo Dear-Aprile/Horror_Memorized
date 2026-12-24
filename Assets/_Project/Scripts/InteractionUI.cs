@@ -6,6 +6,7 @@ public class InteractionUI : MonoBehaviour
 {
     [Header("구독할 플레이어 감지기")]
     [SerializeField] private PlayerInteractor _interactor;
+    [SerializeField] private ObjectInspector _inspector; // [추가]
 
     [Header("UI 요소 연결")]
     [SerializeField] private TMP_Text _promptText;
@@ -18,30 +19,45 @@ public class InteractionUI : MonoBehaviour
     [SerializeField] private Color _normalColor = new Color(1f, 1f, 1f, 0.45f);
     [SerializeField] private Color _interactColor = new Color(1f, 1f, 1f, 1f);
 
+    private string _explorePrompt = string.Empty;
+    private string _inspectPrompt = string.Empty;
+
     private void Awake()
     {
-        // 게임 시작 시 문구는 비우고 크로스헤어는 기본 상태로 초기화
-        UpdatePrompt(string.Empty);
+        RefreshHUD();
     }
 
     private void OnEnable()
     {
-        if (_interactor != null)
-            _interactor.OnPromptChanged += UpdatePrompt;
+        if (_interactor != null) _interactor.OnPromptChanged += HandleExplorePrompt;
+        if (_inspector != null) _inspector.OnInspectPromptChanged += HandleInspectPrompt;
     }
 
     private void OnDisable()
     {
-        if (_interactor != null)
-            _interactor.OnPromptChanged -= UpdatePrompt;
+        if (_interactor != null) _interactor.OnPromptChanged -= HandleExplorePrompt;
+        if (_inspector != null) _inspector.OnInspectPromptChanged -= HandleInspectPrompt;
     }
 
-    private void UpdatePrompt(string prompt)
+    private void HandleExplorePrompt(string prompt)
     {
-        bool hasTarget = !string.IsNullOrEmpty(prompt);
+        _explorePrompt = prompt;
+        RefreshHUD();
+    }
+
+    private void HandleInspectPrompt(string prompt)
+    {
+        _inspectPrompt = prompt;
+        RefreshHUD();
+    }
+
+    private void RefreshHUD()
+    {
+        string activePrompt = !string.IsNullOrEmpty(_inspectPrompt) ? _inspectPrompt : _explorePrompt;
+        bool hasTarget = !string.IsNullOrEmpty(activePrompt);
 
         if (_promptText != null)
-            _promptText.text = prompt;
+            _promptText.text = activePrompt;
 
         if (_crosshairRect != null)
             _crosshairRect.localScale = Vector3.one * (hasTarget ? _interactScale : _normalScale);

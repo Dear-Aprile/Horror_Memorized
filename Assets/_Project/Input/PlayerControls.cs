@@ -279,6 +279,16 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Confirm"",
+                    ""type"": ""Button"",
+                    ""id"": ""a2f94885-ba7a-496e-ba0f-8c56e7056aeb"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -301,6 +311,17 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""Exit"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""0205c3a0-80a4-4da7-a1a9-dad6539606ab"",
+                    ""path"": ""<Mouse>/leftButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Confirm"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -349,6 +370,7 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         m_Inspect = asset.FindActionMap("Inspect", throwIfNotFound: true);
         m_Inspect_Rotate = m_Inspect.FindAction("Rotate", throwIfNotFound: true);
         m_Inspect_Exit = m_Inspect.FindAction("Exit", throwIfNotFound: true);
+        m_Inspect_Confirm = m_Inspect.FindAction("Confirm", throwIfNotFound: true);
         // Deduce
         m_Deduce = asset.FindActionMap("Deduce", throwIfNotFound: true);
         m_Deduce_Close = m_Deduce.FindAction("Close", throwIfNotFound: true);
@@ -576,6 +598,7 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
     private List<IInspectActions> m_InspectActionsCallbackInterfaces = new List<IInspectActions>();
     private readonly InputAction m_Inspect_Rotate;
     private readonly InputAction m_Inspect_Exit;
+    private readonly InputAction m_Inspect_Confirm;
     /// <summary>
     /// Provides access to input actions defined in input action map "Inspect".
     /// </summary>
@@ -595,6 +618,10 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Inspect/Exit".
         /// </summary>
         public InputAction @Exit => m_Wrapper.m_Inspect_Exit;
+        /// <summary>
+        /// Provides access to the underlying input action "Inspect/Confirm".
+        /// </summary>
+        public InputAction @Confirm => m_Wrapper.m_Inspect_Confirm;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -627,6 +654,9 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
             @Exit.started += instance.OnExit;
             @Exit.performed += instance.OnExit;
             @Exit.canceled += instance.OnExit;
+            @Confirm.started += instance.OnConfirm;
+            @Confirm.performed += instance.OnConfirm;
+            @Confirm.canceled += instance.OnConfirm;
         }
 
         /// <summary>
@@ -644,6 +674,9 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
             @Exit.started -= instance.OnExit;
             @Exit.performed -= instance.OnExit;
             @Exit.canceled -= instance.OnExit;
+            @Confirm.started -= instance.OnConfirm;
+            @Confirm.performed -= instance.OnConfirm;
+            @Confirm.canceled -= instance.OnConfirm;
         }
 
         /// <summary>
@@ -837,6 +870,13 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnExit(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Confirm" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnConfirm(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "Deduce" which allows adding and removing callbacks.

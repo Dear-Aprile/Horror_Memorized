@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 291250bc7f2fccd408435c52f58d3db4, type: 3}
+  m_Name: Clue_Prescription
+  m_EditorClassIdentifier: 
+  _clueName: "\uAD6C\uACA8\uC9C4 \uC57D\uBD09\uD22C"
+  _icon: {fileID: 0}
+  _description: "\uD55C\uD0DC\uC218 \uC55E\uC73C\uB85C \uCC98\uBC29\uB41C \uC218\uBA74\uC81C
+    \uBD09\uD22C. \uC0AC\uAC74 \uC9C1\uD6C4 \uB0A0\uC9DC\uAC00 \uCC0D\uD600 \uC788\uB2E4."
+  _monologueText: "\uADF8 \uB4A4\uB85C \uC7A0\uC744 \uAC70\uC758 \uBABB \uC7A4\uACA0\uAD70."

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(PlayerStateManager))]
@@ -6,11 +8,17 @@ public class ObjectInspector : MonoBehaviour
 {
     [Header("필수 연결 대상")]
     [SerializeField] private Transform _cameraTransform;
-    [SerializeField] private Transform _inspectPoint; // 물건이 떠 있을 카메라 앞 위치
+    [SerializeField] private Transform _inspectPoint;
 
     [Header("조작 감도 설정")]
     [SerializeField] private float _moveSpeed = 12f;
     [SerializeField] private float _rotateSpeed = 0.35f;
+
+    [Header("확대 관찰 기본 안내")]
+    [SerializeField] private string _defaultInspectPrompt = "[마우스] 돌려보기  |  [우클릭] 내려놓기";
+
+    // InteractionUI가 구독해 확대 관찰 중 핫스팟 안내 문구를 띄우는 이벤트
+    public event Action<string> OnInspectPromptChanged;
 
     private PlayerStateManager _stateManager;
     private PlayerInputHandler _input;
@@ -19,7 +27,11 @@ public class ObjectInspector : MonoBehaviour
     private Transform _originalParent;
     private Vector3 _originalPosition;
     private Quaternion _originalRotation;
-    private Collider[] _itemColliders;
+
+    private readonly List<Collider> _normalColliders = new List<Collider>();
+    private InspectHotspot[] _itemHotspots;
+    private InspectHotspot _currentHotspot;
+    private string _lastPrompt = string.Empty;
 
     private void Awake()
     {
@@ -31,32 +43,37 @@ public class ObjectInspector : MonoBehaviour
     {
         InspectableItem.OnInspectRequested += StartInspect;
         _input.OnInspectExitPressed += EndInspect;
+        _input.OnInspectConfirmPressed += TryConfirmHotspot;
     }
 
     private void OnDisable()
     {
         InspectableItem.OnInspectRequested -= StartInspect;
         _input.OnInspectExitPressed -= EndInspect;
+        _input.OnInspectConfirmPressed -= TryConfirmHotspot;
     }
 
     private void Update()
     {
         if (_currentItem == null) return;
 
-        // 1. 물건을 카메라 앞 InspectPoint 위치로 부드럽게 이동
+        // 1. 카메라 앞 InspectPoint로 부드럽게 이동
         _currentItem.transform.position = Vector3.Lerp(
             _currentItem.transform.position,
             _inspectPoint.position,
             Time.deltaTime * _moveSpeed
         );
 
-        // 2. 마우스 이동량으로 카메라 시선 기준 360도 회전 (Space.World + 카메라 축)
+        // 2. 카메라 축 기준 360도 회전
         Vector2 rotateInput = _input.InspectRotateInput;
         if (rotateInput.sqrMagnitude > 0.001f)
         {
             _currentItem.transform.Rotate(_cameraTransform.up, -rotateInput.x * _rotateSpeed, Space.World);
             _currentItem.transform.Rotate(_cameraTransform.right, rotateInput.y * _rotateSpeed, Space.World);
         }
+
+        // 3. 중앙 시선에 핫스팟이 들어왔는지 실시간 검사
+        CheckHotspot();
     }
 
     private void StartInspect(InspectableItem item)
@@ -64,40 +81,96 @@ public class ObjectInspector : MonoBehaviour
         if (_currentItem != null || _stateManager.CurrentState != PlayerState.Explore) return;
 
         _currentItem = item;
-
-        // 제자리로 돌려놓기 위해 원래 위치·회전·부모 저장
         _originalParent = item.transform.parent;
         _originalPosition = item.transform.position;
         _originalRotation = item.transform.rotation;
 
-        // 들고 있는 동안 플레이어나 벽과 물리 충돌하지 않도록 콜라이더 임시 해제
-        _itemColliders = item.GetComponentsInChildren<Collider>();
-        foreach (Collider col in _itemColliders)
-            col.enabled = false;
+        // 일반 콜라이더는 끄고, 핫스팟 전용 트리거 콜라이더만 켭니다.
+        _normalColliders.Clear();
+        foreach (Collider col in item.GetComponentsInChildren<Collider>())
+        {
+            if (col.GetComponent<InspectHotspot>() == null)
+            {
+                col.enabled = false;
+                _normalColliders.Add(col);
+            }
+        }
+
+        _itemHotspots = item.GetComponentsInChildren<InspectHotspot>();
+        foreach (InspectHotspot hotspot in _itemHotspots)
+            hotspot.SetDetectable(true);
 
         item.transform.SetParent(null);
-
-        // 상태를 Inspect로 전환 (이동·시점 자동 잠금, Inspect 맵 활성화)
         _stateManager.SetState(PlayerState.Inspect);
-        Debug.Log($"[확대 관찰 시작] {item.ItemName} (마우스: 회전 / 우클릭: 내려놓기)");
+        UpdateInspectPrompt(_defaultInspectPrompt);
     }
 
     private void EndInspect()
     {
         if (_currentItem == null) return;
 
-        // 원래 자리와 회전, 콜라이더 원상 복구
         _currentItem.transform.SetParent(_originalParent);
         _currentItem.transform.position = _originalPosition;
         _currentItem.transform.rotation = _originalRotation;
 
-        foreach (Collider col in _itemColliders)
+        foreach (Collider col in _normalColliders)
             col.enabled = true;
+        _normalColliders.Clear();
+
+        if (_itemHotspots != null)
+        {
+            foreach (InspectHotspot hotspot in _itemHotspots)
+                hotspot.SetDetectable(false);
+        }
 
         _currentItem = null;
-        _itemColliders = null;
+        _itemHotspots = null;
+        _currentHotspot = null;
 
-        // 다시 자유 탐색 상태로 복귀
+        UpdateInspectPrompt(string.Empty);
         _stateManager.SetState(PlayerState.Explore);
+    }
+
+    private void CheckHotspot()
+    {
+        Ray ray = new Ray(_cameraTransform.position, _cameraTransform.forward);
+        RaycastHit[] hits = Physics.RaycastAll(ray, 2f, ~0, QueryTriggerInteraction.Collide);
+
+        InspectHotspot detected = null;
+        Vector3 toCamera = (_cameraTransform.position - _currentItem.transform.position).normalized;
+
+        foreach (RaycastHit hit in hits)
+        {
+            InspectHotspot hotspot = hit.collider.GetComponent<InspectHotspot>();
+            if (hotspot == null || !hotspot.transform.IsChildOf(_currentItem.transform)) continue;
+
+            // 물체 중심에서 핫스팟으로 향하는 방향과 카메라 방향의 내적(Dot) 검사
+            // 0.35 미만이면 반대편(뒷면)에 가려져 있으므로 감지 차단
+            Vector3 offset = hotspot.transform.position - _currentItem.transform.position;
+            if (offset.sqrMagnitude > 0.00001f && Vector3.Dot(offset.normalized, toCamera) < 0.35f)
+                continue;
+
+            detected = hotspot;
+            break;
+        }
+
+        _currentHotspot = detected;
+        string prompt = _currentHotspot != null ? _currentHotspot.HotspotPrompt : _defaultInspectPrompt;
+        UpdateInspectPrompt(prompt);
+    }
+
+    private void TryConfirmHotspot()
+    {
+        if (_currentHotspot == null || _currentHotspot.IsDiscovered) return;
+
+        _currentHotspot.Discover();
+        UpdateInspectPrompt(_currentHotspot.HotspotPrompt);
+    }
+
+    private void UpdateInspectPrompt(string newPrompt)
+    {
+        if (newPrompt == _lastPrompt) return;
+        _lastPrompt = newPrompt;
+        OnInspectPromptChanged?.Invoke(newPrompt);
     }
 }
