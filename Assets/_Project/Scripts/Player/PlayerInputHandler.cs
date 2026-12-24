@@ -8,16 +8,14 @@ public class PlayerInputHandler : MonoBehaviour
     private PlayerControls _controls;
     private PlayerStateManager _stateManager;
 
-    // Explore 상태용 입력
     public Vector2 MoveInput => _controls.Player.Move.ReadValue<Vector2>();
     public Vector2 LookInput => _controls.Player.Look.ReadValue<Vector2>();
-
-    // [추가] Inspect 상태용 입력
     public Vector2 InspectRotateInput => _controls.Inspect.Rotate.ReadValue<Vector2>();
 
     public event Action OnFlashlightPressed;
     public event Action OnInteractPressed;
-    public event Action OnInspectExitPressed; // [추가] 우클릭 내려놓기 이벤트
+    public event Action OnInspectExitPressed;
+    public event Action OnNotebookTogglePressed; // [추가] Tab 수첩 열기/닫기
 
     private void Awake()
     {
@@ -31,9 +29,10 @@ public class PlayerInputHandler : MonoBehaviour
 
         _controls.Player.Flashlight.performed += HandleFlashlightPerformed;
         _controls.Player.Interact.performed += HandleInteractPerformed;
+        _controls.Player.Notebook.performed += HandleNotebookTogglePerformed; // [추가]
         _controls.Inspect.Exit.performed += HandleInspectExitPerformed;
+        _controls.Deduce.Close.performed += HandleNotebookTogglePerformed;    // [추가]
 
-        // 시작 상태(Explore)에 맞는 Action Map 켜기
         HandleStateChanged(_stateManager.CurrentState);
     }
 
@@ -43,10 +42,13 @@ public class PlayerInputHandler : MonoBehaviour
 
         _controls.Player.Flashlight.performed -= HandleFlashlightPerformed;
         _controls.Player.Interact.performed -= HandleInteractPerformed;
+        _controls.Player.Notebook.performed -= HandleNotebookTogglePerformed; // [추가]
         _controls.Inspect.Exit.performed -= HandleInspectExitPerformed;
+        _controls.Deduce.Close.performed -= HandleNotebookTogglePerformed;    // [추가]
 
         _controls.Player.Disable();
         _controls.Inspect.Disable();
+        _controls.Deduce.Disable(); // [추가]
     }
 
     private void OnDestroy()
@@ -56,9 +58,9 @@ public class PlayerInputHandler : MonoBehaviour
 
     private void HandleStateChanged(PlayerState state)
     {
-        // 먼저 모든 맵을 끄고, 현재 상태에 필요한 맵만 켭니다.
         _controls.Player.Disable();
         _controls.Inspect.Disable();
+        _controls.Deduce.Disable(); // [추가]
 
         switch (state)
         {
@@ -68,21 +70,14 @@ public class PlayerInputHandler : MonoBehaviour
             case PlayerState.Inspect:
                 _controls.Inspect.Enable();
                 break;
+            case PlayerState.Deduce: // [추가] 수첩 열림 상태에서는 닫기(Tab)만 활성
+                _controls.Deduce.Enable();
+                break;
         }
     }
 
-    private void HandleFlashlightPerformed(InputAction.CallbackContext context)
-    {
-        OnFlashlightPressed?.Invoke();
-    }
-
-    private void HandleInteractPerformed(InputAction.CallbackContext context)
-    {
-        OnInteractPressed?.Invoke();
-    }
-
-    private void HandleInspectExitPerformed(InputAction.CallbackContext context)
-    {
-        OnInspectExitPressed?.Invoke();
-    }
+    private void HandleFlashlightPerformed(InputAction.CallbackContext context) => OnFlashlightPressed?.Invoke();
+    private void HandleInteractPerformed(InputAction.CallbackContext context) => OnInteractPressed?.Invoke();
+    private void HandleInspectExitPerformed(InputAction.CallbackContext context) => OnInspectExitPressed?.Invoke();
+    private void HandleNotebookTogglePerformed(InputAction.CallbackContext context) => OnNotebookTogglePressed?.Invoke();
 }
