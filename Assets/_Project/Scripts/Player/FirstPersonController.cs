@@ -40,6 +40,8 @@ public class FirstPersonController : MonoBehaviour
 
         if (_flashlight != null)
             _normalLightIntensity = _flashlight.intensity; // 원래 밝기(30) 기억
+
+        _mouseSensitivity = GameSettings.MouseSensitivity;
     }
 
     private void OnEnable()
@@ -58,6 +60,8 @@ public class FirstPersonController : MonoBehaviour
 
     private void Update()
     {
+        if (_stateManager.CurrentState != PlayerState.Explore) return; // [추가]
+
         HandleLook();
         HandleMove();
     }
@@ -118,4 +122,6 @@ public class FirstPersonController : MonoBehaviour
             _flashlight.enabled = _wasFlashlightOn;
         }
     }
+
+    public void SetMouseSensitivity(float value) => _mouseSensitivity = value;
 }

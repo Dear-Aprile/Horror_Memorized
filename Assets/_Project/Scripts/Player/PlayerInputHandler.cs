@@ -15,8 +15,9 @@ public class PlayerInputHandler : MonoBehaviour
     public event Action OnFlashlightPressed;
     public event Action OnInteractPressed;
     public event Action OnInspectExitPressed;
-    public event Action OnInspectConfirmPressed; // [추가] 확대 관찰 중 좌클릭
+    public event Action OnInspectConfirmPressed;
     public event Action OnNotebookTogglePressed;
+    public event Action OnPauseTogglePressed; // [추가]
 
     private void Awake()
     {
@@ -31,9 +32,11 @@ public class PlayerInputHandler : MonoBehaviour
         _controls.Player.Flashlight.performed += HandleFlashlightPerformed;
         _controls.Player.Interact.performed += HandleInteractPerformed;
         _controls.Player.Notebook.performed += HandleNotebookTogglePerformed;
+        _controls.Player.Pause.performed += HandlePauseTogglePerformed;      // [추가]
         _controls.Inspect.Exit.performed += HandleInspectExitPerformed;
-        _controls.Inspect.Confirm.performed += HandleInspectConfirmPerformed; // [추가]
+        _controls.Inspect.Confirm.performed += HandleInspectConfirmPerformed;
         _controls.Deduce.Close.performed += HandleNotebookTogglePerformed;
+        _controls.Paused.Resume.performed += HandlePauseTogglePerformed;     // [추가]
 
         HandleStateChanged(_stateManager.CurrentState);
     }
@@ -45,13 +48,16 @@ public class PlayerInputHandler : MonoBehaviour
         _controls.Player.Flashlight.performed -= HandleFlashlightPerformed;
         _controls.Player.Interact.performed -= HandleInteractPerformed;
         _controls.Player.Notebook.performed -= HandleNotebookTogglePerformed;
+        _controls.Player.Pause.performed -= HandlePauseTogglePerformed;      // [추가]
         _controls.Inspect.Exit.performed -= HandleInspectExitPerformed;
-        _controls.Inspect.Confirm.performed -= HandleInspectConfirmPerformed; // [추가]
+        _controls.Inspect.Confirm.performed -= HandleInspectConfirmPerformed;
         _controls.Deduce.Close.performed -= HandleNotebookTogglePerformed;
+        _controls.Paused.Resume.performed -= HandlePauseTogglePerformed;     // [추가]
 
         _controls.Player.Disable();
         _controls.Inspect.Disable();
         _controls.Deduce.Disable();
+        _controls.Paused.Disable(); // [추가]
     }
 
     private void OnDestroy()
@@ -64,6 +70,7 @@ public class PlayerInputHandler : MonoBehaviour
         _controls.Player.Disable();
         _controls.Inspect.Disable();
         _controls.Deduce.Disable();
+        _controls.Paused.Disable(); // [추가]
 
         switch (state)
         {
@@ -76,6 +83,9 @@ public class PlayerInputHandler : MonoBehaviour
             case PlayerState.Deduce:
                 _controls.Deduce.Enable();
                 break;
+            case PlayerState.Paused: // [추가]
+                _controls.Paused.Enable();
+                break;
         }
     }
 
@@ -84,4 +94,5 @@ public class PlayerInputHandler : MonoBehaviour
     private void HandleInspectExitPerformed(InputAction.CallbackContext context) => OnInspectExitPressed?.Invoke();
     private void HandleInspectConfirmPerformed(InputAction.CallbackContext context) => OnInspectConfirmPressed?.Invoke();
     private void HandleNotebookTogglePerformed(InputAction.CallbackContext context) => OnNotebookTogglePressed?.Invoke();
+    private void HandlePauseTogglePerformed(InputAction.CallbackContext context) => OnPauseTogglePressed?.Invoke();
 }

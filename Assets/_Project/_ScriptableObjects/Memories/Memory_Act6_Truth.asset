@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dc45bccf9409563429b897a64ccdf0f8, type: 3}
-  m_Name: Memory_Act3_Truth
+  m_Name: Memory_Act6_Truth
   m_EditorClassIdentifier: 
-  _memoryTitle: "\uAE30\uB85D 3. \uC0AC\uB77C\uC9C4 \uD544\uB984"
+  _memoryTitle: "\uAE30\uB85D 6. \uC0AC\uB77C\uC9C4 \uD544\uB984"
   _falseStatement: "\uB098\uB294 \uC624\uB298 \uC758\uB8B0\uB97C \uBC1B\uACE0 \uC774
     \uC0AC\uC9C4\uAD00\uC744 \uC870\uC0AC\uD558\uB7EC \uC628 \uC678\uBD80\uC778\uC774\uB2E4.
     3\uB144 \uC804 \uC99D\uAC70\uAC00 \uC0AC\uB77C\uC9C4 \uAC74 \uB098\uC640 \uBB34\uAD00\uD558\uB2E4."

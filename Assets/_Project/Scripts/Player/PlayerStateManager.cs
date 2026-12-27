@@ -24,8 +24,9 @@ public class PlayerStateManager : MonoBehaviour
 
     private void ApplyCursorState(PlayerState state)
     {
-        // 수첩(Deduce) 또는 자물쇠(Keypad) UI를 열었을 때만 마우스 커서 표시
-        bool showCursor = (state == PlayerState.Deduce || state == PlayerState.Keypad);
+        bool showCursor = (state == PlayerState.Deduce
+                           || state == PlayerState.Keypad
+                           || state == PlayerState.Paused);
         Cursor.lockState = showCursor ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = showCursor;
     }

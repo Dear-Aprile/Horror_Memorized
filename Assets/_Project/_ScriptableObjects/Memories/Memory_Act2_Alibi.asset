@@ -21,4 +21,4 @@ MonoBehaviour:
     \uC9C4\uBC94\uC774 \uCC0D\uD78C \uD544\uB984\uC744 \uC554\uC2E4\uC5D0 \uC228\uACA8\uB480\uACE0,
     \uADF8\uAC78 \uB0B4\uAC8C \uB118\uAE30\uACA0\uB2E4\uACE0 \uBD84\uBA85\uD788 \uB9D0\uD588\uB2E4."
   _contradictingClue: {fileID: 11400000, guid: 77e7249e0582b094e9b85d3d6c134368, type: 2}
-  _nextMemory: {fileID: 11400000, guid: 0d12215b935c1da43ba8002853465783, type: 2}
+  _nextMemory: {fileID: 11400000, guid: 0b435d98d68903b40891bf45205219f1, type: 2}

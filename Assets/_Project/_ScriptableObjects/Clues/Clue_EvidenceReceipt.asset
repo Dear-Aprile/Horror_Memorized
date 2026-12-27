@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 291250bc7f2fccd408435c52f58d3db4, type: 3}
+  m_Name: Clue_EvidenceReceipt
+  m_EditorClassIdentifier: 
+  _clueName: "\uC870\uC791\uB41C \uC555\uC218 \uBAA9\uB85D\uD45C"
+  _icon: {fileID: 0}
+  _description: "\uACBD\uCC30 \uC555\uC218 \uBAA9\uB85D \uC0AC\uBCF8. '3\uBC88 \uC99D\uAC70\uBB3C:
+    \uBBF8\uD604\uC0C1 \uD544\uB984' \uC904\uC5D0 \uAC80\uC740 \uD39C\uC73C\uB85C
+    \uB450 \uC904\uC774 \uADF8\uC5B4\uC838 \uC788\uACE0, \uC0AD\uC81C \uD655\uC778\uB780\uC5D0
+    '\uAC15\uBBFC\uD601' \uC11C\uBA85\uC774 \uCC0D\uD600 \uC788\uB2E4."
+  _monologueText: "\uC0AD\uC81C \uD655\uC778... \uB0B4 \uC11C\uBA85\uC774\uB2E4.
+    \uC99D\uAC70\uAC00 \uC5C6\uC5C8\uB358 \uAC8C \uC544\uB2C8\uB77C \uB0B4\uAC00
+    \uC9C0\uC6B4 \uAC70\uC600\uC5B4."
